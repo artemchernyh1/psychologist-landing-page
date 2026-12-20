@@ -1,0 +1,20 @@
+name: Import verified sources
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack source files
+        run: |
+          echo '1fbd9f5f10723fb875be949549ff193a886d401024d62e669d9821131a8c2ce2  psychologist-landing-page.zip' | sha256sum --check
+          unzip -q psychologist-landing-page.zip
+          git rm psychologist-landing-page.zip
+          git add .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add psychology practice website source, tests and documentation'
+          git push origin HEAD:main
