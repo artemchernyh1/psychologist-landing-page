@@ -1,44 +1,38 @@
-# Psychologist Landing Page
+# Сайт психолога
 
-[View live demo](https://psychologist-landing-page-nu.vercel.app/) · [Form implementation](components/contact-form.tsx) · [Browser tests](tests)
+[Открыть демо](https://psychologist-landing-page-nu.vercel.app/)
 
-A Russian-language site for a private psychology practice. Visitors can read about the approach, compare session formats and request a consultation.
+На сайте можно посмотреть, с какими запросами работает психолог, сравнить стоимость онлайн- и очных встреч и оставить заявку. В форме человек указывает, когда ему удобно встретиться и как с ним связаться. Конкретное время нужно согласовать отдельно.
 
-**Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Zod · Playwright**
+Цены, контакты и описание психолога я вынес в [content/therapist.ts](content/therapist.ts). Например, чтобы поменять стоимость очной встречи, достаточно поправить поле `price` в списке `formats`.
 
-## Explore the site
+## Как запустить
 
-| Area | Implementation |
-| --- | --- |
-| Practice details and copy | [Content](content/therapist.ts) |
-| Pricing, FAQ and contact sections | [Page sections](components/sections) |
-| Contact preferences and consent | [Request form](components/contact-form.tsx) |
-| Validation and delivery | [Server action](app/actions/contact.ts) |
-
-The form collects a preferred contact method and time. The server checks consent and field lengths, filters automated submissions and can forward requests through Telegram or Resend. A request does not reserve a calendar slot.
-
-## Run locally
-
-Use Node.js 22 and npm.
+Проект на Next.js, TypeScript и Tailwind CSS. Для локального запуска подойдёт Node.js 22 с npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Use fictional details for testing. The default configuration can show a success message without delivering a notification.
+Сайт откроется на [localhost:3000](http://localhost:3000).
 
-## Before accepting real requests
+## Куда уходит заявка
 
-- Replace the Turnstile test site key in the form and set the matching `TURNSTILE_SECRET_KEY` on the server.
-- For Telegram, configure `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. For email, set `RESEND_API_KEY` and replace the example sender and recipient in the server action.
-- Verify delivery with synthetic data and review the privacy and consent pages before launch.
+По умолчанию уведомления выводятся в консоль сервера. Форма может показать, что всё прошло успешно, хотя письмо или сообщение в Telegram не отправлялось. Для проверки используй вымышленные данные.
 
-## Browser checks
+[Обработчик на сервере](app/actions/contact.ts) проверяет поля через Zod, включая согласие на обработку данных. Чтобы подключить уведомления, добавь в `.env.local` настройки нужного канала.
+
+- **Telegram** — `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID`.
+- **Почта** — `RESEND_API_KEY`. В обработчике также замени тестовые адреса отправителя и получателя.
+
+Сейчас в [форме](components/contact-form.tsx) стоит тестовый ключ Cloudflare Turnstile. Перед приёмом реальных заявок нужно заменить `siteKey`, задать `TURNSTILE_SECRET_KEY` на сервере и проверить доставку.
+
+## Тесты
+
+В Playwright есть проверки [валидации формы](tests/form.spec.ts), [навигации с клавиатуры и ширины страницы на мобильном](tests/navigation.spec.ts).
 
 ```sh
 npx playwright install chromium
 npm run test:e2e
 ```
-
-[Form tests](tests/form.spec.ts) cover validation and submission. [Navigation tests](tests/navigation.spec.ts) check keyboard focus, page links and horizontal overflow on desktop and mobile layouts.
